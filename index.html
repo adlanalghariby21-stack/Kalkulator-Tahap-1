@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalkulator Jastip Kitab</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1208;
+    --parchment: #f5edd6;
+    --parchment-dark: #e8d9b0;
+    --gold: #b8860b;
+    --gold-light: #d4a017;
+    --rust: #8b3a0f;
+    --cream: #fdf6e3;
+    --shadow: rgba(26,18,8,0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--parchment);
+    color: var(--ink);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(184,134,11,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(139,58,15,0.06) 0%, transparent 60%);
+  }
+
+  .container {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 3rem;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  header h1 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 0.25rem;
+  }
+
+  header p {
+    font-size: 0.8rem;
+    color: #7a6a4a;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0.5rem 0 1.75rem;
+  }
+  .divider span { flex: 1; height: 1px; background: var(--gold); opacity: 0.4; }
+  .divider-icon { color: var(--gold); font-size: 0.9rem; }
+
+  .card {
+    background: var(--cream);
+    border: 1px solid var(--parchment-dark);
+    border-radius: 4px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 2px 12px var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light), var(--gold));
+  }
+
+  .card-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--rust);
+    margin-bottom: 1rem;
+  }
+
+  .field { margin-bottom: 1rem; }
+  .field:last-child { margin-bottom: 0; }
+
+  label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 0.35rem;
+  }
+
+  label span {
+    font-weight: 400;
+    color: #9a8a6a;
+    font-size: 0.73rem;
+  }
+
+  input[type="number"], select {
+    width: 100%;
+    padding: 0.6rem 0.85rem;
+    border: 1px solid var(--parchment-dark);
+    border-radius: 3px;
+    background: var(--parchment);
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.88rem;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+    appearance: none;
+  }
+
+  input[type="number"]:focus, select:focus {
+    border-color: var(--gold);
+    background: #fffdf5;
+  }
+
+  .row-labels {
+    display: grid;
+    grid-template-columns: 1fr 60px 28px;
+    gap: 0.5rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .col-label {
+    font-size: 0.63rem;
+    font-weight: 600;
+    color: #9a8a6a;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .kitab-row {
+    display: grid;
+    grid-template-columns: 1fr 60px 28px;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 0.5rem;
+  }
+
+  .kitab-row input { min-width: 0; }
+
+  .btn-add {
+    background: none;
+    border: 1px dashed var(--gold);
+    color: var(--gold);
+    padding: 0.45rem 0.85rem;
+    border-radius: 3px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.2s;
+    margin-top: 0.25rem;
+  }
+
+  .btn-add:hover { background: rgba(184,134,11,0.08); }
+
+  .btn-remove {
+    background: none;
+    border: none;
+    color: #c0a080;
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 0;
+    line-height: 1;
+    transition: color 0.2s;
+    text-align: center;
+  }
+
+  .btn-remove:hover { color: var(--rust); }
+
+  .select-wrapper { position: relative; }
+
+  .select-wrapper::after {
+    content: '▾';
+    position: absolute;
+    right: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gold);
+    pointer-events: none;
+    font-size: 0.8rem;
+  }
+
+  .fee-note {
+    background: rgba(184,134,11,0.08);
+    border-left: 3px solid var(--gold);
+    padding: 0.6rem 0.85rem;
+    border-radius: 0 3px 3px 0;
+    font-size: 0.75rem;
+    color: #6a5a3a;
+    line-height: 1.5;
+  }
+
+  .btn-hitung {
+    width: 100%;
+    padding: 0.85rem;
+    background: var(--gold);
+    color: var(--ink);
+    border: none;
+    border-radius: 3px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-top: 0.25rem;
+  }
+
+  .btn-hitung:hover { background: var(--gold-light); }
+
+  .result-card {
+    background: var(--ink);
+    color: var(--parchment);
+    border-radius: 4px;
+    padding: 1.5rem;
+    margin-top: 1rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .result-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light), var(--gold));
+  }
+
+  .result-title {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    margin-bottom: 1rem;
+    font-weight: 700;
+  }
+
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.4rem 0;
+    font-size: 0.82rem;
+    border-bottom: 1px solid rgba(245,237,214,0.08);
+  }
+
+  .result-label { color: #c8b890; }
+  .result-value { font-weight: 600; }
+
+  .result-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(184,134,11,0.4);
+  }
+
+  .result-total-label {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    font-weight: 700;
+  }
+
+  .result-total-value {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--gold-light);
+  }
+
+  .note {
+    font-size: 0.7rem;
+    color: #8a7a5a;
+    margin-top: 0.75rem;
+    line-height: 1.5;
+  }
+
+  .note strong { color: var(--rust); }
+
+  footer {
+    text-align: center;
+    margin-top: 2rem;
+    font-size: 0.72rem;
+    color: #9a8a6a;
+  }
+
+  footer a { color: var(--gold); text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>Kalkulator Jastip Kitab</h1>
+    <p>Estimasi harga sebelum memesan</p>
+  </header>
+
+  <div class="divider">
+    <span></span>
+    <span class="divider-icon">✦</span>
+    <span></span>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Daftar Kitab</div>
+    <div class="row-labels">
+      <span class="col-label">Harga Kitab (Rp)</span>
+      <span class="col-label">Qty</span>
+      <span></span>
+    </div>
+    <div id="kitab-list"></div>
+    <button class="btn-add" onclick="tambahKitab()">+ Tambah Kitab</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Fee Jastip</div>
+    <div class="field">
+      <label>Fee <span>(otomatis berdasarkan total pembelian)</span></label>
+      <div class="fee-note">Fee dihitung otomatis dari total harga kitab. Makin besar pembelian, makin kecil fee-nya.</div>
+    </div>
+    <div class="fee-note" style="margin-top:0.5rem">Ongkir dihitung terpisah setelah kitab ditimbang. Estimasi akan dikonfirmasi sebelum pembayaran ongkir.</div>
+  </div>
+
+  <button class="btn-hitung" onclick="hitung()">Hitung Estimasi</button>
+
+  <div id="result-box"></div>
+
+  <p class="note" style="margin-top:1rem">
+    <strong>Catatan:</strong> Ini adalah estimasi awal. Harga final dikonfirmasi setelah pembelian dan penimbangan aktual. Selisih ongkir dikembalikan penuh jika lebih murah dari estimasi.
+  </p>
+
+  <footer>
+    Pertanyaan? Hubungi kami di <a href="https://wa.me/201505394258">+20 15 05394258</a>
+  </footer>
+
+</div>
+
+<script>
+  let kitabCount = 0;
+
+  function tambahKitab() {
+    kitabCount++;
+    const id = kitabCount;
+    const div = document.createElement('div');
+    div.className = 'kitab-row';
+    div.id = 'kitab-' + id;
+    div.innerHTML =
+      '<input type="number" placeholder="contoh: 150000" id="harga-' + id + '" min="0">' +
+      '<input type="number" placeholder="1" id="qty-' + id + '" min="1" value="1">' +
+      '<button class="btn-remove" onclick="hapusKitab(' + id + ')">✕</button>';
+    document.getElementById('kitab-list').appendChild(div);
+  }
+
+  function hapusKitab(id) {
+    var el = document.getElementById('kitab-' + id);
+    if (el) el.remove();
+  }
+
+  function formatRp(angka) {
+    return 'Rp ' + Math.ceil(angka).toLocaleString('id-ID');
+  }
+
+  var MIN_FEE = 30000;
+
+  function getFeePersen(total) {
+    if (total >= 260000) return 10;
+    if (total >= 236000) return 11;
+    if (total >= 217000) return 12;
+    if (total >= 200000) return 13;
+    if (total >= 186000) return 14;
+    if (total >= 174000) return 15;
+    if (total >= 163000) return 16;
+    if (total >= 153000) return 17;
+    if (total >= 145000) return 18;
+    if (total >= 137000) return 19;
+    return 20;
+  }
+
+  function hitungFee(total) {
+    var persen = getFeePersen(total);
+    var fee = total * (persen / 100);
+    return Math.max(fee, MIN_FEE);
+  }
+
+  function hitung() {
+    var rows = document.querySelectorAll('[id^="kitab-"]');
+    if (rows.length === 0) {
+      alert('Tambahkan minimal satu kitab terlebih dahulu.');
+      return;
+    }
+
+    var totalHargaKitab = 0;
+
+    rows.forEach(function(row) {
+      var idNum = row.id.split('-')[1];
+      var hargaEl = document.getElementById('harga-' + idNum);
+      var qtyEl   = document.getElementById('qty-'   + idNum);
+      var harga = hargaEl ? (parseFloat(hargaEl.value) || 0) : 0;
+      var qty   = qtyEl   ? (parseFloat(qtyEl.value)   || 1) : 1;
+      totalHargaKitab += harga * qty;
+    });
+
+    var feePersen = getFeePersen(totalHargaKitab);
+    var feeHitung = totalHargaKitab * (feePersen / 100);
+    var fee = Math.max(feeHitung, MIN_FEE);
+    var isMinFee = fee === MIN_FEE && feeHitung < MIN_FEE;
+    var total = totalHargaKitab + fee;
+
+    var feeLabel = isMinFee
+      ? 'Fee Jastip (minimum Rp30.000)'
+      : 'Fee Jastip (' + feePersen + '%)';
+
+    document.getElementById('result-box').innerHTML =
+      '<div class="result-card">' +
+        '<div class="result-title">Yang Dibayar Tahap 1</div>' +
+        '<div class="result-row">' +
+          '<span class="result-label">Harga Kitab</span>' +
+          '<span class="result-value">' + formatRp(totalHargaKitab) + '</span>' +
+        '</div>' +
+        '<div class="result-row">' +
+          '<span class="result-label">' + feeLabel + '</span>' +
+          '<span class="result-value">' + formatRp(fee) + '</span>' +
+        '</div>' +
+        '<div class="result-total">' +
+          '<span class="result-total-label">Total Tahap 1</span>' +
+          '<span class="result-total-value">' + formatRp(total) + '</span>' +
+        '</div>' +
+        '<div style="margin-top:0.85rem;padding:0.6rem 0.75rem;background:rgba(201,168,76,0.08);border-radius:4px;font-size:0.72rem;color:#c8b890;line-height:1.5">' +
+          'Ongkir dibayar terpisah setelah kitab ditimbang. Estimasi akan dikonfirmasi sebelum pembayaran ongkir.' +
+        '</div>' +
+      '</div>';
+  }
+
+  tambahKitab();
+</script>
+</body>
+</html>
